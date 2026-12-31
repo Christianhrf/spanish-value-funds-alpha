@@ -1,0 +1,18 @@
+# Data (LSEG licensing: raw and derived data are not shared)
+*.xlsx
+*.xls
+*.csv
+data/
+
+# Personal study notes
+study_guide/
+
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
