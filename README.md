@@ -38,4 +38,4 @@ pip install -r requirements.txt
 
 ## Author
 
-[Your name] · [LinkedIn](https://www.linkedin.com/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Christian%20Rodr%C3%ADguez%20Flores-0A66C2)](https://www.linkedin.com/in/christian-rodr%C3%ADguez-flores/)
