@@ -1,5 +1,6 @@
 pandas>=2.2
 numpy
+statsmodels
 matplotlib
 seaborn
 plotly

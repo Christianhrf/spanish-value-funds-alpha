@@ -8,15 +8,17 @@ An analysis in Python of five Spanish value fund managers (Cobas, Azvalor, Magal
 | --- | --- | --- |
 | [`01_data_preparation.ipynb`](01_data_preparation.ipynb) | Clean prices, daily and monthly returns, risk-free rate, growth of €100 | Done |
 | [`02_return_and_risk.ipynb`](02_return_and_risk.ipynb) | CAGR, volatility, Sharpe, Sortino, maximum drawdown, Calmar, risk-return map | Done |
-| `03_benchmark_comparison.ipynb` | CAPM alpha and beta, tracking error, information ratio, up/down capture | Planned |
+| [`03_benchmark_comparison.ipynb`](03_benchmark_comparison.ipynb) | CAPM alpha and beta (Newey-West), tracking error, information ratio, up/down capture | Done |
 | `04_consistency.ipynb` | Rolling 36-month Sharpe and alpha, calendar-year results | Planned |
 | `05_factor_analysis.ipynb` | Fama-French four-factor regression | Planned |
 
-Reusable metric functions (CAGR, volatility, Sharpe, Sortino, drawdown) are defined once in [`metrics.py`](metrics.py) and imported by the notebooks.
+Reusable metric functions (CAGR, volatility, Sharpe, Sortino, drawdown, CAPM regression, tracking error, capture ratios) are defined once in [`metrics.py`](metrics.py) and imported by the notebooks.
 
 ## Key results so far
 
 Over June 2018 to November 2026, no fund beat the iShares MSCI World ETF on a risk-adjusted basis (Sharpe ratio 0.85 against 0.40–0.62). Azvalor had the highest return of all series (13.0% a year) and was the only fund to beat its own benchmark on Sharpe ratio, but with about 50% more volatility than the indices. See [Part 2](02_return_and_risk.ipynb) for details.
+
+Against their own benchmarks, **no fund shows a statistically significant CAPM alpha** (all 95% confidence intervals include zero), over both the common period and each fund's full history. Azvalor has the best estimate (+5.3% a year) and the only attractive up/down capture profile. See [Part 3](03_benchmark_comparison.ipynb).
 
 ## Universe
 
@@ -36,7 +38,7 @@ Daily fund NAVs (Lipper) and MSCI Net Return index levels in EUR were downloaded
 
 ## Tools
 
-Python, pandas, NumPy, matplotlib, seaborn, plotly express. statsmodels and SciPy will be added in later parts.
+Python, pandas, NumPy, statsmodels, matplotlib, seaborn, plotly express.
 
 ```bash
 pip install -r requirements.txt

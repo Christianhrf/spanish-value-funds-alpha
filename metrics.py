@@ -80,3 +80,66 @@ def drawdown_details(prices):
             "Months trough to recovery": round((recovery - trough).days / 30.44, 1) if pd.notna(recovery) else np.nan,
         }
     return pd.DataFrame(rows).T
+
+
+# ---------------------------------------------------------------------------
+# Part 3: benchmark-relative metrics
+# ---------------------------------------------------------------------------
+
+def tracking_error(returns, benchmark, periods=12):
+    """Annualized standard deviation of active returns (fund minus benchmark)."""
+    active = returns - benchmark
+    return active.std() * np.sqrt(periods)
+
+
+def information_ratio(returns, benchmark, periods=12):
+    """Annualized mean active return divided by tracking error."""
+    active = returns - benchmark
+    return active.mean() * periods / tracking_error(returns, benchmark, periods)
+
+
+def capture_ratios(returns, benchmark, periods=12):
+    """
+    Up and down capture ratios (geometric, annualized).
+    Up capture: fund return in months when the benchmark rose, as a share of the benchmark's.
+    Down capture: the same for months when the benchmark fell. Below 1 is better.
+    """
+    up = benchmark > 0
+    down = benchmark < 0
+    return {
+        "Up capture": cagr(returns[up], periods) / cagr(benchmark[up], periods),
+        "Down capture": cagr(returns[down], periods) / cagr(benchmark[down], periods),
+    }
+
+
+def newey_west_lags(n_obs):
+    """Rule-of-thumb number of lags for Newey-West standard errors."""
+    return int(4 * (n_obs / 100) ** (2 / 9))
+
+
+def capm_regression(returns, benchmark, rf, periods=12):
+    """
+    CAPM regression of fund excess returns on benchmark excess returns:
+        (R_fund - Rf) = alpha + beta * (R_bench - Rf) + error
+    Uses Newey-West (HAC) standard errors, robust to autocorrelation and heteroskedasticity.
+    Returns the fitted statsmodels result and a dictionary of annualized statistics.
+    """
+    import statsmodels.api as sm
+
+    y = (returns - rf).rename(f"{returns.name} excess return")
+    X = sm.add_constant(benchmark - rf)
+    X.columns = ["alpha", "beta"]
+    model = sm.OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": newey_west_lags(len(y))})
+
+    ci = model.conf_int(alpha=0.05)
+    stats = {
+        "Alpha (annual)": model.params["alpha"] * periods,
+        "Alpha CI low": ci.loc["alpha", 0] * periods,
+        "Alpha CI high": ci.loc["alpha", 1] * periods,
+        "Alpha t-stat": model.tvalues["alpha"],
+        "Alpha p-value": model.pvalues["alpha"],
+        "Beta": model.params["beta"],
+        "Beta t-stat vs 1": (model.params["beta"] - 1) / model.bse["beta"],
+        "R-squared": model.rsquared,
+    }
+    return model, stats
